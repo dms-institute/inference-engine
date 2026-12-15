@@ -1,0 +1,10 @@
+*.gguf
+*.safetensors
+*.bin
+models/
+.env
+*.env
+__pycache__/
+*.pyc
+build/
+.venv/
