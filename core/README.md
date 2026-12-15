@@ -1,6 +1,8 @@
 # core/
 
-Shared pieces every backend uses: the backend interface, request/response types, scheduling and batching,
-memory and device management, and the OpenAI-compatible server for models that fit that shape.
+Shared pieces every backend uses.
 
-A backend plugs in by implementing the interface. It should not need changes in `core/` to add a new model.
+- [`tiered/`](tiered/): the four-tier memory system (HDD → SSD → RAM → VRAM). Every backend loads model data through it.
+- *(next)* the backend interface, request/response types, scheduling and batching, and the OpenAI-compatible server.
+
+A backend plugs in by implementing the interface. Adding a new model shouldn't need changes in `core/`.

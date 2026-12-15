@@ -6,6 +6,25 @@ on hardware people actually own.
 The engine doesn't belong to any one model. A shared core (scheduling, memory, serving, benchmarks)
 sits under one backend per model family, so a new AI plugs in as a new backend.
 
+## Core idea: four-tier memory
+
+Models don't have to fit in VRAM, or even in RAM. Every backend's data lives in a four-tier hierarchy
+and streams toward the GPU just before it's needed:
+
+```
+HDD  ──►  NVMe/SSD  ──►  RAM  ──►  VRAM
+cold      warm cache     pinned    computing
+store     (bounded)      blocks    now
+```
+
+- **HDD** holds the whole model library cheaply. Reads are sorted and coalesced into long sequential runs, because HDDs are slow at random reads.
+- **SSD** is a bounded warm cache with a hard byte cap, so it never fills a small drive.
+- **RAM** is a pinned block pool with paged allocation, like PagedAttention, for layers that are coming up next and for KV-cache pages.
+- **VRAM** holds only what's being computed right now.
+
+The aim is to run models much larger than a machine's VRAM on ordinary hardware, at the best speed that hardware allows.
+This comes from DMSI's Velocity streaming engine. The working code is in [`core/tiered/`](core/tiered/), with build steps and status there.
+
 ## Backends
 
 | Backend | Models | Status |
@@ -36,7 +55,7 @@ The ARC-AGI-2 prototype runs 1,000 tasks on CPU in seconds at depth 1, but cost 
 ## Layout
 
 ```
-core/       shared engine: backend interface, scheduling, memory, serving
+core/       shared engine: tiered/ (HDD→SSD→RAM→VRAM memory), backend interface, scheduling, serving
 backends/   one folder per model family (llm/, geometric-cognition/, ...)
 bench/      benchmark harness and recorded results, for every backend
 docs/       design notes
@@ -51,7 +70,9 @@ Reproducible numbers, or it didn't happen. Record the hardware, model and commit
 
 1. Run the `local-ai` install from `dmsi-os` on a real machine, fix it, and record a baseline in `bench/`.
 2. Write the benchmark script for the LLM backend: prompt-processing and generation tokens/s, plus peak RAM.
-3. Sketch the `core/` backend interface from the two backends' needs, then profile the Geometric Cognition ARC runner.
+3. Give `core/tiered/` a real VRAM tier (CUDA or Vulkan) and a layer-ahead prefetcher.
+4. Stream a GGUF model through the tiers, and measure tokens/s for a model larger than VRAM against the baseline.
+5. Sketch the `core/` backend interface from the two backends' needs, then profile the Geometric Cognition ARC runner.
 
 ## Working rules
 
