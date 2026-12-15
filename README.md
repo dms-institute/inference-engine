@@ -7,7 +7,7 @@ DMSI AI has two halves:
 
 | Half | What it is | Where it lives |
 |---|---|---|
-| **Models / research** | DMSI's own cognition work (Flow Field Cognition, Poincaré-RCD), plus the persona and tool overlay | [`flow-field-cognition`](https://github.com/dms-institute/flow-field-cognition); [`dms-institute-ai`](https://github.com/dms-institute/dms-institute-ai) for the DSH overlay |
+| **Models / research** | Geometric Cognition: DMSI's theory of cognition and the AI that implements it, plus the persona and tool overlay | [`geometric-cognition`](https://github.com/dms-institute/geometric-cognition); [`dms-institute-ai`](https://github.com/dms-institute/dms-institute-ai) for the DSH overlay |
 | **Inference** (this repo) | Runtimes, kernels, quantization, serving and benchmarks | `inference-engine` |
 
 ## Scope
@@ -22,19 +22,19 @@ Local LLM serving used across DMSI (AI Coder's `local-llm` provider and the DMSI
 - Then: throughput and latency on CPU-only and consumer-GPU machines, KV-cache and context tradeoffs,
   and an OpenAI-compatible endpoint that DMSI tools can rely on.
 
-### 2. Flow Field Cognition inference (`ffc/`)
+### 2. Geometric Cognition inference (`ffc/`)
 DMSI's own (non-LLM) model. Inference is propagation through a resolvent flow field,
 roughly `K_res(z) = (I − αA(z))⁻¹ − I − αA(z)`, plus Poincaré-disk-guided search over
 composed operators. The current ARC-AGI-2 prototype runs all 1,000 tasks on CPU in seconds at depth 1,
 but multi-step (2–3 step) composition search is where cost explodes.
-The code lives in [`flow-field-cognition`](https://github.com/dms-institute/flow-field-cognition) (`src/poincare_rcd_arc2_v*.py`).
+The code lives in [`geometric-cognition`](https://github.com/dms-institute/geometric-cognition) (`src/poincare_rcd_arc2_v*.py`).
 
 Inference work here:
 - fast and approximate resolvent solves (iterative / Krylov / low-rank, batched, GPU);
 - pruning and scheduling for the multi-step beam search;
 - a stable `ffc` runtime interface so research code can change without breaking the runtime.
 
-Research code stays in `flow-field-cognition`; this repo gets the runtime and kernels, behind a defined interface.
+Research code stays in `geometric-cognition`; this repo gets the runtime and kernels, behind a defined interface.
 
 ### 3. Benchmarks (`bench/`)
 Reproducible numbers, or it didn't happen: hardware, model/commit, settings, tokens/s or tasks/s,
@@ -44,7 +44,7 @@ memory, and accuracy (an exact-match check for ARC; a perplexity or eval check f
 
 ```
 llm/     LLM runtime configs, build scripts, serving
-ffc/     Flow Field Cognition runtime and kernels
+ffc/     Geometric Cognition runtime and kernels (flow-field solves)
 bench/   benchmark harness and recorded results
 docs/    design notes
 ```
