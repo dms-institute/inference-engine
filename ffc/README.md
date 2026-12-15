@@ -1,5 +1,5 @@
 # ffc/
 
-Runtime and kernels for Flow Field Cognition inference (resolvent propagation and
-Poincaré-guided composition search). Research code is not kept here. Only the runtime interface and
+Runtime and kernels for Geometric Cognition inference (resolvent propagation and
+Poincaré-guided composition search). Research code lives in `geometric-cognition`. Only the runtime interface and
 its fast implementations are.
