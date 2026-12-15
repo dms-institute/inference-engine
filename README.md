@@ -1,59 +1,57 @@
 # DMSI Inference Engine
 
-The inference workstream of **DMSI AI**: making DMSI's models run fast, cheaply and
-locally, on hardware people actually own.
+A fast local inference engine for DMSI's AIs and for open models: make them run quickly and cheaply
+on hardware people actually own.
 
-DMSI AI has two halves:
+The engine doesn't belong to any one model. A shared core (scheduling, memory, serving, benchmarks)
+sits under one backend per model family, so a new AI plugs in as a new backend.
 
-| Half | What it is | Where it lives |
+## Backends
+
+| Backend | Models | Status |
 |---|---|---|
-| **Models / research** | Geometric Cognition: DMSI's theory of cognition and the AI that implements it, plus the persona and tool overlay | [`geometric-cognition`](https://github.com/dms-institute/geometric-cognition); [`dms-institute-ai`](https://github.com/dms-institute/dms-institute-ai) for the DSH overlay |
-| **Inference** (this repo) | Runtimes, kernels, quantization, serving and benchmarks | `inference-engine` |
+| [`backends/llm/`](backends/llm/) | Transformer LLMs in GGUF via llama.cpp. First target: femto-mini-1.0 26B (ternary) | Installer exists, untested on hardware |
+| [`backends/geometric-cognition/`](backends/geometric-cognition/) | DMSI's [Geometric Cognition](https://github.com/dms-institute/geometric-cognition) AI (non-LLM) | Prototype runs on CPU; needs fast kernels |
+| *(your model here)* | Any other AI: add a folder under `backends/` that implements the core interface | |
 
-## Scope
+### LLM backend
+Local LLM serving used across DMSI: AI Coder's `local-llm` provider and the DMSI OS `local-ai` step.
 
-### 1. LLM inference (`llm/`)
-Local LLM serving used across DMSI (AI Coder's `local-llm` provider and the DMSI OS `local-ai` step).
-
-- Current target model: **femto-mini-1.0 26B** (ternary, GGUF), served by the
+- Current target: **femto-mini-1.0 26B** (ternary, GGUF) on the
   [femtosense/llama.cpp](https://github.com/femtosense/llama.cpp) fork (PTQ1_0 + Hadamard + q3_0 KV cache).
-- The install path is in `DMSI/dmsi-os` → `scripts/dmsi-install-apps.sh local-ai` (port 8080, 64K ctx).
-  **It has only had a syntax check so far.** Getting it running end to end on real hardware is the first task.
-- Then: throughput and latency on CPU-only and consumer-GPU machines, KV-cache and context tradeoffs,
-  and an OpenAI-compatible endpoint that DMSI tools can rely on.
+- The installer is in `DMSI/dmsi-os` → `scripts/dmsi-install-apps.sh local-ai` (port 8080, 64K ctx).
+  **It has only had a syntax check so far.**
+- Work: throughput and latency on CPU-only and consumer-GPU machines, KV-cache and context tradeoffs,
+  and an OpenAI-compatible endpoint DMSI tools can rely on.
 
-### 2. Geometric Cognition inference (`ffc/`)
-DMSI's own (non-LLM) model. Inference is propagation through a resolvent flow field,
-roughly `K_res(z) = (I − αA(z))⁻¹ − I − αA(z)`, plus Poincaré-disk-guided search over
-composed operators. The current ARC-AGI-2 prototype runs all 1,000 tasks on CPU in seconds at depth 1,
-but multi-step (2–3 step) composition search is where cost explodes.
-The code lives in [`geometric-cognition`](https://github.com/dms-institute/geometric-cognition) (`src/poincare_rcd_arc2_v*.py`).
+### Geometric Cognition backend
+Inference here is propagation through a resolvent flow field, roughly
+`K_res(z) = (I − αA(z))⁻¹ − I − αA(z)`, plus Poincaré-disk-guided search over composed operators.
+The ARC-AGI-2 prototype runs 1,000 tasks on CPU in seconds at depth 1, but cost explodes in
+2–3 step composition search. Model code: [`geometric-cognition`](https://github.com/dms-institute/geometric-cognition) (`src/`).
 
-Inference work here:
-- fast and approximate resolvent solves (iterative / Krylov / low-rank, batched, GPU);
-- pruning and scheduling for the multi-step beam search;
-- a stable `ffc` runtime interface so research code can change without breaking the runtime.
-
-Research code stays in `geometric-cognition`; this repo gets the runtime and kernels, behind a defined interface.
-
-### 3. Benchmarks (`bench/`)
-Reproducible numbers, or it didn't happen: hardware, model/commit, settings, tokens/s or tasks/s,
-memory, and accuracy (an exact-match check for ARC; a perplexity or eval check for LLMs).
+- Work: fast and approximate resolvent solves (iterative, Krylov, low-rank, batched, GPU),
+  and pruning and scheduling for the multi-step search.
 
 ## Layout
 
 ```
-llm/     LLM runtime configs, build scripts, serving
-ffc/     Geometric Cognition runtime and kernels (flow-field solves)
-bench/   benchmark harness and recorded results
-docs/    design notes
+core/       shared engine: backend interface, scheduling, memory, serving
+backends/   one folder per model family (llm/, geometric-cognition/, ...)
+bench/      benchmark harness and recorded results, for every backend
+docs/       design notes
 ```
+
+## Benchmarks
+
+Reproducible numbers, or it didn't happen. Record the hardware, model and commit, settings, speed
+(tokens/s or tasks/s), memory, and an accuracy check (perplexity or an eval for LLMs, exact match for ARC).
 
 ## First tasks
 
-1. Run the `local-ai` install from `dmsi-os` on a real machine, then fix it and record a baseline in `bench/`.
-2. Write a benchmark script for femto-mini covering prompt-processing and generation tokens/s, plus peak RAM.
-3. Profile the FFC ARC-AGI-2 runner and find where time goes in multi-step search.
+1. Run the `local-ai` install from `dmsi-os` on a real machine, fix it, and record a baseline in `bench/`.
+2. Write the benchmark script for the LLM backend: prompt-processing and generation tokens/s, plus peak RAM.
+3. Sketch the `core/` backend interface from the two backends' needs, then profile the Geometric Cognition ARC runner.
 
 ## Working rules
 
