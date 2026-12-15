@@ -1,4 +1,4 @@
-# DMSI Inference
+# DMSI Inference Engine
 
 The inference workstream of **DMSI AI**: making DMSI's models run fast, cheaply and
 locally, on hardware people actually own.
@@ -7,8 +7,8 @@ DMSI AI has two halves:
 
 | Half | What it is | Where it lives |
 |---|---|---|
-| **Models / research** | DMSI's own cognition work (Flow Field Cognition, Poincaré-RCD), plus the persona and tool overlay | Research workspace (not yet in a repo); [`dms-institute-ai`](https://git.dmsinstitute.org/DMSI/dms-institute-ai) for the DSH overlay |
-| **Inference** (this repo) | Runtimes, kernels, quantization, serving and benchmarks | `DMSI/dmsi-inference` |
+| **Models / research** | DMSI's own cognition work (Flow Field Cognition, Poincaré-RCD), plus the persona and tool overlay | [`flow-field-cognition`](https://github.com/dms-institute/flow-field-cognition); [`dms-institute-ai`](https://github.com/dms-institute/dms-institute-ai) for the DSH overlay |
+| **Inference** (this repo) | Runtimes, kernels, quantization, serving and benchmarks | `inference-engine` |
 
 ## Scope
 
@@ -27,13 +27,14 @@ DMSI's own (non-LLM) model. Inference is propagation through a resolvent flow fi
 roughly `K_res(z) = (I − αA(z))⁻¹ − I − αA(z)`, plus Poincaré-disk-guided search over
 composed operators. The current ARC-AGI-2 prototype runs all 1,000 tasks on CPU in seconds at depth 1,
 but multi-step (2–3 step) composition search is where cost explodes.
+The code lives in [`flow-field-cognition`](https://github.com/dms-institute/flow-field-cognition) (`src/poincare_rcd_arc2_v*.py`).
 
 Inference work here:
 - fast and approximate resolvent solves (iterative / Krylov / low-rank, batched, GPU);
 - pruning and scheduling for the multi-step beam search;
 - a stable `ffc` runtime interface so research code can change without breaking the runtime.
 
-Research code stays with the research workspace; this repo gets the runtime and kernels, behind a defined interface.
+Research code stays in `flow-field-cognition`; this repo gets the runtime and kernels, behind a defined interface.
 
 ### 3. Benchmarks (`bench/`)
 Reproducible numbers, or it didn't happen: hardware, model/commit, settings, tokens/s or tasks/s,
@@ -56,9 +57,10 @@ docs/    design notes
 
 ## Working rules
 
-- Canonical remote: `https://git.dmsinstitute.org/DMSI/dmsi-inference` (private).
-- Work on branches, open pull requests to `main`.
-- Never commit model weights, API keys, `.env` files or personal paths. Download weights by URL and SHA-256 instead.
+- Canonical home: `https://git.dmsinstitute.org/DMSI/inference-engine`, mirrored two ways with
+  `https://github.com/dms-institute/inference-engine`. Push to either. Changes to `main` from GitHub must pass DMSI CI before they sync.
+- Work on branches and open pull requests to `main`. Don't rewrite history on shared branches: the mirror stops on diverged history.
+- Never commit model weights, API keys, `.env` files or personal paths. Download weights by URL and SHA-256 instead. This repo is public.
 
 ## License
 
