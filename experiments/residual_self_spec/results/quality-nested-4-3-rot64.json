@@ -1,0 +1,60 @@
+{
+ "model": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+ "split": "nested:4:3",
+ "rotate": 64,
+ "ppl_bf16": 19.431089859812275,
+ "ppl_full": 21.440406132561055,
+ "ppl_coarse": 31.83996572136945,
+ "accept_full": {
+  "alpha": 0.7994791666666666,
+  "tokens_per_pass_k2": 2.3703703703703702,
+  "tokens_per_pass_k4": 3.1735537190082646,
+  "tokens_per_pass_k8": 4.085106382978723,
+  "tokens_per_pass_k16": 4.363636363636363
+ },
+ "self_spec_identical_to_full_greedy": [
+  true,
+  true,
+  true
+ ],
+ "selective": [
+  {
+   "mode": "static",
+   "residual_fraction": 0.5,
+   "ppl": 23.740856088976322,
+   "agrees_with_full": 0.8645833333333334
+  },
+  {
+   "mode": "static",
+   "residual_fraction": 0.25,
+   "ppl": 25.210235210093394,
+   "agrees_with_full": 0.8333333333333334
+  },
+  {
+   "mode": "static",
+   "residual_fraction": 0.125,
+   "ppl": 26.888224104341052,
+   "agrees_with_full": 0.8177083333333334
+  },
+  {
+   "mode": "dynamic",
+   "residual_fraction": 0.5,
+   "ppl": 22.732114035499464,
+   "agrees_with_full": 0.9010416666666666
+  },
+  {
+   "mode": "dynamic",
+   "residual_fraction": 0.25,
+   "ppl": 24.098135210129126,
+   "agrees_with_full": 0.8619791666666666
+  },
+  {
+   "mode": "dynamic",
+   "residual_fraction": 0.125,
+   "ppl": 25.247149610815494,
+   "agrees_with_full": 0.8359375
+  }
+ ],
+ "seconds": 1823.897783279419,
+ "note": "selective rows: acceptance columns removed (bug in the first run: they repeated the full-model numbers); ppl and agrees_with_full are valid"
+}

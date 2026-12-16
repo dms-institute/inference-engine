@@ -6,7 +6,7 @@ on hardware people actually own.
 The engine doesn't belong to any one model. A shared core (scheduling, memory, serving, benchmarks)
 sits under one backend per model family, so a new AI plugs in as a new backend.
 
-## Core idea: four-tier memory
+## Core idea 1: four-tier memory
 
 Models don't have to fit in VRAM, or even in RAM. Every backend's data lives in a four-tier hierarchy
 and streams toward the GPU just before it's needed:
@@ -25,18 +25,31 @@ store     (bounded)      blocks    now
 The aim is to run models much larger than a machine's VRAM on ordinary hardware, at the best speed that hardware allows.
 This comes from DMSI's Velocity streaming engine. The working code is in [`core/tiered/`](core/tiered/), with build steps and status there.
 
+## Core idea 2: residual self-speculation
+
+Every weight is split into coarse bits, kept in fast memory, and fine bits, which can live in slower memory. The coarse model drafts a few
+tokens. One pass that adds the fine bits then checks them all, so the output is **identical** to the full model, but the fine
+bits are read once per check instead of once per token. See [`core/residual/`](core/residual/).
+
+**Status (2026-12-15):** a working CPU engine for Llama/Qwen2-family models ([`backends/llm/`](backends/llm/)).
+On a laptop CPU, with Qwen2.5-3B under a memory cap smaller than the 4-bit model, it generated **9–12× faster than llama.cpp**
+with output token-for-token identical to the 4-bit model. When the model fits in RAM, llama.cpp is still about 1.3–1.4× faster.
+Full numbers and caveats: [`bench/2026-12-15-i7-1255U-qwen2.5-cpu.md`](bench/2026-12-15-i7-1255U-qwen2.5-cpu.md).
+
 ## Backends
 
 | Backend | Models | Status |
 |---|---|---|
-| [`backends/llm/`](backends/llm/) | Transformer LLMs in GGUF via llama.cpp. First target: femto-mini-1.0 26B (ternary) | Installer exists, untested on hardware |
+| [`backends/llm/`](backends/llm/) | DMSI's own engine for Llama / Qwen2-family LLMs (safetensors → `.dmsi`), with RSS | Runs on CPU (AVX2/VNNI); benchmarked against llama.cpp |
 | [`backends/geometric-cognition/`](backends/geometric-cognition/) | DMSI's [Geometric Cognition](https://github.com/dms-institute/geometric-cognition) AI (non-LLM) | Prototype runs on CPU; needs fast kernels |
 | *(your model here)* | Any other AI: add a folder under `backends/` that implements the core interface | |
 
 ### LLM backend
-Local LLM serving used across DMSI: AI Coder's `local-llm` provider and the DMSI OS `local-ai` step.
+DMSI's own C++ engine (converter, tokenizer, kernels, KV cache, self-speculative decoder). See [`backends/llm/`](backends/llm/).
 
-- Current target: **femto-mini-1.0 26B** (ternary, GGUF) on the
+Local LLM serving across DMSI (AI Coder's `local-llm` provider and the DMSI OS `local-ai` step) still uses llama.cpp today:
+
+- Current serving target: **femto-mini-1.0 26B** (ternary, GGUF) on the
   [femtosense/llama.cpp](https://github.com/femtosense/llama.cpp) fork (PTQ1_0 + Hadamard + q3_0 KV cache).
 - The installer is in `DMSI/dmsi-os` → `scripts/dmsi-install-apps.sh local-ai` (port 8080, 64K ctx).
   **It has only had a syntax check so far.**
@@ -55,10 +68,11 @@ The ARC-AGI-2 prototype runs 1,000 tasks on CPU in seconds at depth 1, but cost 
 ## Layout
 
 ```
-core/       shared engine: tiered/ (HDD→SSD→RAM→VRAM memory), backend interface, scheduling, serving
-backends/   one folder per model family (llm/, geometric-cognition/, ...)
-bench/      benchmark harness and recorded results, for every backend
-docs/       design notes
+core/         shared engine: tiered/ (HDD→SSD→RAM→VRAM memory), residual/ (coarse+fine weights, fast kernels), backend interface, scheduling, serving
+backends/     one folder per model family (llm/, geometric-cognition/, ...)
+bench/        benchmark harness and recorded results, for every backend
+experiments/  reproducible validation experiments (entropy, quality, draft acceptance, selective streaming)
+docs/         design notes
 ```
 
 ## Benchmarks
@@ -66,13 +80,14 @@ docs/       design notes
 Reproducible numbers, or it didn't happen. Record the hardware, model and commit, settings, speed
 (tokens/s or tasks/s), memory, and an accuracy check (perplexity or an eval for LLMs, exact match for ARC).
 
-## First tasks
+## Next tasks
 
-1. Run the `local-ai` install from `dmsi-os` on a real machine, fix it, and record a baseline in `bench/`.
-2. Write the benchmark script for the LLM backend: prompt-processing and generation tokens/s, plus peak RAM.
-3. Give `core/tiered/` a real VRAM tier (CUDA or Vulkan) and a layer-ahead prefetcher.
-4. Stream a GGUF model through the tiers, and measure tokens/s for a model larger than VRAM against the baseline.
-5. Sketch the `core/` backend interface from the two backends' needs, then profile the Geometric Cognition ARC runner.
+1. **GPU backend** (Vulkan first, so it runs on Intel/AMD/NVIDIA): coarse bits in VRAM, fine bits streamed over PCIe.
+2. **Faster batched kernels** for prompt processing and verification. llama.cpp is 2.4× faster on pp512 today.
+3. **Fair memory-matched comparison:** DMSI rss vs llama.cpp Q3_K_M at equal resident memory, on speed *and* quality.
+4. **Bigger models on real hardware:** 7B–32B on machines where the 4-bit model doesn't fit, plus an 8-bit verifier (`--bits 8 --coarse 4`).
+5. Speculative sampling (non-greedy RSS), RoPE scaling (Llama-3.1, YaRN), an OpenAI-compatible server, and a `femto-mini` path.
+6. Profile the Geometric Cognition ARC runner and sketch the shared `core/` backend interface.
 
 ## Working rules
 

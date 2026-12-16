@@ -1,0 +1,82 @@
+{
+ "weights": 74547200,
+ "bf16": {
+  "sign": 0.9999999985761556,
+  "exponent": 2.6428638178847965,
+  "mantissa": 6.956687627270926,
+  "ideal_bits": 10.59955144373188,
+  "zstd_bits": 12.355314431662087
+ },
+ "nested 4 = 2+2 | no rotation": {
+  "coarse_bits": 2,
+  "coarse_entropy": 1.8137195063562033,
+  "coarse_zstd": 1.8168883070054942,
+  "fine_bits": 2,
+  "fine_entropy": 1.999568870794905,
+  "fine_entropy_given_coarse": 1.959821662246136,
+  "fine_zstd": 2.000084778502748
+ },
+ "nested 4 = 3+1 | no rotation": {
+  "coarse_bits": 3,
+  "coarse_entropy": 2.783933991220316,
+  "coarse_zstd": 2.8302721497252747,
+  "fine_bits": 1,
+  "fine_entropy": 0.9999992746105882,
+  "fine_entropy_given_coarse": 0.9896071773820232,
+  "fine_zstd": 1.0000622424450556
+ },
+ "nested 8 = 3+5 | no rotation": {
+  "coarse_bits": 3,
+  "coarse_entropy": 2.796444701614569,
+  "coarse_zstd": 2.8405011589972533,
+  "fine_bits": 5,
+  "fine_entropy": 4.991168274047292,
+  "fine_entropy_given_coarse": 4.911071395763974,
+  "fine_zstd": 5.006930696256867
+ },
+ "residual 2+2 | no rotation": {
+  "coarse_bits": 2,
+  "coarse_entropy": 1.907602115315866,
+  "coarse_zstd": 1.9104344093406596,
+  "fine_bits": 2,
+  "fine_entropy": 1.9376198263444924,
+  "fine_entropy_given_coarse": 1.9088377235439609,
+  "fine_zstd": 1.9452151656936814
+ },
+ "nested 4 = 2+2 | hadamard": {
+  "coarse_bits": 2,
+  "coarse_entropy": 1.8309874161495068,
+  "coarse_zstd": 1.8373812027815932,
+  "fine_bits": 2,
+  "fine_entropy": 1.9996058312614986,
+  "fine_entropy_given_coarse": 1.9637084657010155,
+  "fine_zstd": 2.000084778502748
+ },
+ "nested 4 = 3+1 | hadamard": {
+  "coarse_bits": 3,
+  "coarse_entropy": 2.8038903236977366,
+  "coarse_zstd": 2.844986692994505,
+  "fine_bits": 1,
+  "fine_entropy": 0.9999997731560507,
+  "fine_entropy_given_coarse": 0.9908055581527849,
+  "fine_zstd": 1.0000622424450556
+ },
+ "nested 8 = 3+5 | hadamard": {
+  "coarse_bits": 3,
+  "coarse_entropy": 2.816299190766724,
+  "coarse_zstd": 2.8578279532967037,
+  "fine_bits": 5,
+  "fine_entropy": 4.991163539672594,
+  "fine_entropy_given_coarse": 4.913739589612201,
+  "fine_zstd": 5.007222484546704
+ },
+ "residual 2+2 | hadamard": {
+  "coarse_bits": 2,
+  "coarse_entropy": 1.9183690970842673,
+  "coarse_zstd": 1.9282596797733516,
+  "fine_bits": 2,
+  "fine_entropy": 1.9463757670494557,
+  "fine_entropy_given_coarse": 1.92114249423791,
+  "fine_zstd": 1.954981327266484
+ }
+}
