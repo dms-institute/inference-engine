@@ -3,6 +3,8 @@
 A fast local inference engine for DMSI's AIs and for open models: make them run quickly and cheaply
 on hardware people actually own.
 
+New contributors: see [START_HERE.md](START_HERE.md).
+
 The engine doesn't belong to any one model. A shared core (scheduling, memory, serving, benchmarks)
 sits under one backend per model family, so a new AI plugs in as a new backend.
 
